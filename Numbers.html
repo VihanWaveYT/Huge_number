@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>True Multilingual Number Converter</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0f172a;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+.box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:12px;
+  max-width:800px;
+  margin:auto;
+}
+
+input,select{
+  width:90%;
+  padding:12px;
+  margin:10px;
+  border-radius:8px;
+  font-size:16px;
+}
+
+.output{
+  background:#0b1220;
+  padding:15px;
+  border-radius:10px;
+  min-height:120px;
+  text-align:left;
+  white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>🌍 TRUE Multilingual Googol Converter</h2>
+
+<input id="num" placeholder="Enter huge number" oninput="convert()">
+
+<select id="lang" onchange="convert()">
+  <option value="en">English</option>
+  <option value="hi">Hindi</option>
+  <option value="es">Spanish</option>
+  <option value="fr">French</option>
+  <option value="de">German</option>
+  <option value="ja">Japanese</option>
+  <option value="ar">Arabic</option>
+  <option value="zh">Chinese</option>
+</select>
+
+<div class="output" id="out">Result...</div>
+</div>
+
+<script>
+
+// ---------- BASIC NUMBER MAP ----------
+const en_ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+const en_tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+
+const hi_ones = ["","एक","दो","तीन","चार","पांच","छह","सात","आठ","नौ","दस","ग्यारह","बारह","तेरह","चौदह","पंद्रह","सोलह","सत्रह","अठारह","उन्नीस"];
+const hi_tens = ["","","बीस","तीस","चालीस","पचास","साठ","सत्तर","अस्सी","नब्बे"];
+
+// scales
+const scales = ["","Thousand","Million","Billion","Trillion","Quadrillion","Quintillion","Sextillion","Septillion","Octillion","Nonillion","Decillion","Googol"];
+
+// ---------- LANGUAGE ENGINE ----------
+function word(n, lang){
+  if(lang==="hi") return hi_convert(n);
+  return en_convert(n);
+}
+
+// ---------- ENGLISH ----------
+function en_convert(n){
+  let ones=en_ones, tens=en_tens;
+  let r="";
+
+  if(n>99){
+    r+=ones[Math.floor(n/100)]+" Hundred ";
+    n%=100;
+  }
+  if(n>19){
+    r+=tens[Math.floor(n/10)]+" ";
+    n%=10;
+  }
+  if(n>0) r+=ones[n]+" ";
+
+  return r.trim();
+}
+
+// ---------- HINDI (REAL BASIC STRUCTURE) ----------
+function hi_convert(n){
+  let r="";
+
+  if(n>99){
+    r+=hi_ones[Math.floor(n/100)]+" सौ ";
+    n%=100;
+  }
+  if(n>19){
+    r+=hi_tens[Math.floor(n/10)]+" ";
+    n%=10;
+  }
+  if(n>0) r+=hi_ones[n]+" ";
+
+  return r.trim();
+}
+
+// ---------- MAIN ----------
+function convert(){
+  let num=document.getElementById("num").value.trim();
+  let lang=document.getElementById("lang").value;
+
+  if(!num) return show("Enter number");
+
+  // scientific notation
+  if(num.includes("e")){
+    let [b,e]=num.split("e");
+    e=parseInt(e);
+    if(e>100) return show("Too large (beyond googol)");
+    num="1"+"0".repeat(e);
+  }
+
+  if(!/^\d+$/.test(num)) return show("Only digits allowed");
+
+  if(num.length>101) return show("Too large (beyond googol)");
+
+  let parts=split3(num);
+  let out="";
+
+  for(let i=0;i<parts.length;i++){
+    let v=parseInt(parts[i]);
+    if(!v) continue;
+
+    let scale=scales[parts.length-1-i]||"";
+    out+=word(v,lang)+" "+scale+" ";
+  }
+
+  show(out.trim());
+}
+
+// ---------- SPLIT ----------
+function split3(str){
+  let a=[];
+  while(str.length>0){
+    a.unshift(str.slice(-3));
+    str=str.slice(0,-3);
+  }
+  return a;
+}
+
+// ---------- OUTPUT ----------
+function show(t){
+  document.getElementById("out").innerText=t;
+}
+
+</script>
+
+</body>
+</html>
